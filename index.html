@@ -3,102 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dein Adventskalender</title>
+<title>Jennys Adventskalender</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
 <style>
-:root{--night:#101a2b;--night2:#1b2a44;--gold:#d9b45a;--paper:#ecd9a8;--ink:#3b2410;--wax:#8e2a2f;--pine:#25513f}
+:root{--night:#0b1a2e;--night2:#1c3150;--gold:#e8c36a;--paper:#ecd9a8;--ink:#3b2410;--red:#b3262e;--fir:#1f5a3f;--snow:#f2f6fb}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{font-family:"Cormorant Garamond",Georgia,serif;color:#f4ead2;font-size:1.2rem;
- background:radial-gradient(ellipse at 50% 0,var(--night2),var(--night) 70%) fixed;padding:2rem 1rem 3rem}
-header{text-align:center;max-width:36rem;margin:0 auto 2rem}
-h1{font-size:clamp(2rem,6vw,3.2rem);margin:0 0 .4rem;color:var(--gold);font-weight:700}
-header p{margin:0;opacity:.85;font-style:italic}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.8rem;max-width:44rem;margin:0 auto}
+body{margin:0;min-height:100vh;font-family:"Cormorant Garamond",Georgia,serif;color:#f6efdc;font-size:1.2rem;overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% 0,var(--night2),var(--night) 75%) fixed}
+.lights{height:1.2rem;animation:glow 3s ease-in-out infinite alternate;background-repeat:repeat-x;background-size:4.8rem 1.2rem;
+ background-image:radial-gradient(circle,#e8c36a 0 .22rem,transparent .3rem),radial-gradient(circle,#e24b52 0 .22rem,transparent .3rem),
+ radial-gradient(circle,#5ec58b 0 .22rem,transparent .3rem),radial-gradient(circle,#6fb4ff 0 .22rem,transparent .3rem);
+ background-position:0 0,1.2rem 0,2.4rem 0,3.6rem 0}
+@keyframes glow{from{filter:brightness(.75)}to{filter:brightness(1.25)}}
+.tree{width:clamp(3rem,11vw,6rem);height:auto;color:var(--fir);flex:none}
+header{display:flex;align-items:flex-end;justify-content:center;gap:1rem;max-width:44rem;margin:1.2rem auto 1.5rem;padding:0 1rem;text-align:center}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:0;color:var(--gold);font-weight:700;line-height:1.1}
+header p{margin:.3rem 0 0;font-style:italic;opacity:.9}
+.boxes{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
+.box{border:2px solid var(--gold);border-radius:.4rem;min-width:3.9rem;padding:.3rem .2rem;background:rgba(0,0,0,.25)}
+.box b{display:block;font-size:1.9rem;line-height:1.1}
+.box span{font-size:.95rem;opacity:.85}
+.fro{font-size:1.6rem;color:var(--gold);font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.8rem;max-width:44rem;margin:0 auto;padding:0 1rem}
 .door{aspect-ratio:3/4;border:2px solid var(--gold);border-radius:.4rem .4rem .2rem .2rem;color:#fff;font:700 1.9rem "Cormorant Garamond",Georgia,serif;
- cursor:pointer;position:relative;background:var(--wax);box-shadow:inset 0 0 0 4px rgba(0,0,0,.15)}
-.door:nth-child(3n+2){background:var(--pine)}
-.door:nth-child(3n){background:#3a4f7a}
+ cursor:pointer;position:relative;background:var(--red);box-shadow:inset 0 0 0 4px rgba(0,0,0,.15);text-shadow:0 1px 3px #000}
+.door:nth-child(even){background:var(--fir)}
+.door::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.45rem;margin-left:-.22rem;background:rgba(232,195,106,.45)}
 .door.locked{filter:saturate(.35) brightness(.7)}
-.door.done{background:transparent!important;border-style:dashed;color:var(--gold);box-shadow:none}
+.door.today{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
+.door.done{background:transparent!important;border-style:dashed;color:var(--gold);box-shadow:none;text-shadow:none}
+.door.done::before{display:none}
 .door.done::after{content:"geöffnet";position:absolute;bottom:.3rem;left:0;right:0;font-size:.8rem;font-weight:500;font-style:italic}
 .door:focus-visible,.close:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .door.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,200%);background:var(--gold);color:var(--ink);padding:.6rem 1.1rem;border-radius:.4rem;transition:transform .3s;max-width:90vw;text-align:center;font-weight:700}
+footer{margin-top:3rem;display:flex;align-items:flex-end;justify-content:space-around;padding:0 1rem}
+footer .tree{width:auto}
+.ground{height:2.2rem;background:var(--snow);border-radius:50% 50% 0 0/1.2rem 1.2rem 0 0}
+.flake{position:fixed;top:-12px;background:#fff;border-radius:50%;opacity:.8;pointer-events:none;animation:fall linear infinite;z-index:1}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,200%);background:var(--gold);color:var(--ink);padding:.6rem 1.1rem;border-radius:.4rem;transition:transform .3s;max-width:90vw;text-align:center;font-weight:700;z-index:9}
 #toast.show{transform:translate(-50%,0)}
 #modal{position:fixed;inset:0;background:rgba(5,9,16,.88);display:none;align-items:center;justify-content:center;padding:1rem;overflow:auto;z-index:5}
 #modal.show{display:flex}
 .close{position:fixed;top:1rem;right:1rem;background:none;border:2px solid var(--gold);color:var(--gold);border-radius:50%;width:2.6rem;height:2.6rem;font-size:1.3rem;cursor:pointer}
-.card{background:var(--paper);color:var(--ink);padding:1.6rem 1.8rem;border-radius:.5rem;max-width:30rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.card h2{margin:0 0 .6rem;color:var(--wax)}
+.card{background:var(--paper);color:var(--ink);padding:1.6rem 1.8rem;border-radius:.5rem;max-width:30rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5);border-top:.5rem solid var(--red)}
+.card h2{margin:0 0 .6rem;color:var(--red)}
 .card p{margin:.5rem 0;line-height:1.5}
-.gift{margin-top:1rem;padding-top:.8rem;border-top:1px solid rgba(59,36,16,.35);font-weight:700}
-/* Pergamentrolle */
+.card.spruch{border-top-color:var(--fir)}
+.card.spruch h2{color:var(--fir)}
+.card.spruch p{font-size:1.6rem;font-style:italic;text-align:center}
 .scroll{width:min(30rem,100%)}
 .rod{height:1.3rem;border-radius:1rem;background:linear-gradient(#a8743a,#6b4219 60%,#3b2410);box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative;z-index:1}
-.paper{background:linear-gradient(90deg,#d8c18a,var(--paper) 12%,var(--paper) 88%,#d8c18a);color:var(--ink);
- max-height:0;overflow:hidden;margin:0 .8rem;transition:max-height 2.6s ease-in-out}
+.paper{background:linear-gradient(90deg,#d8c18a,var(--paper) 12%,var(--paper) 88%,#d8c18a);color:var(--ink);max-height:0;overflow:hidden;margin:0 .8rem;transition:max-height 2.6s ease-in-out}
 .scroll.open .paper{max-height:min(68vh,40rem);overflow:auto}
-.letter{padding:1.4rem 1.5rem;opacity:0;transition:opacity 1.4s 1.2s;font-size:1.3rem;line-height:1.55;white-space:pre-line}
+.letter{padding:1.4rem 1.5rem;opacity:0;transition:opacity 1.4s 1.2s;font-size:1.35rem;line-height:1.55;white-space:pre-line}
 .scroll.open .letter{opacity:1}
-.letter h2{margin:0 0 .6rem;font-style:italic}
-.seal{display:inline-block;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--wax);color:#f4d9d9;text-align:center;line-height:2.6rem;margin-top:.8rem;font-size:1.3rem}
-@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake{animation:none}}
+.seal{display:inline-block;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--red);color:#f4d9d9;text-align:center;line-height:2.6rem;margin-top:.8rem;font-size:1.3rem}
+@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake,.lights{animation:none}.flake{display:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tree" viewBox="0 0 100 142">
+<polygon points="50,12 80,52 65,52 90,90 72,90 100,126 0,126 28,90 10,90 35,52 20,52" fill="currentColor"/>
+<rect x="43" y="126" width="14" height="14" fill="#5a3a1e"/><circle cx="50" cy="10" r="6" fill="#e8c36a"/>
+<circle cx="36" cy="84" r="3.5" fill="#e24b52"/><circle cx="62" cy="112" r="3.5" fill="#e8c36a"/><circle cx="46" cy="54" r="3.5" fill="#6fb4ff"/>
+</symbol></svg>
+<div class="lights" aria-hidden="true"></div>
 <header>
-  <h1 id="title">Für dich</h1>
-  <p id="sub">Jeden Tag ein Türchen bis Weihnachten</p>
+  <svg class="tree" aria-hidden="true" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <div><h1 id="title"></h1><p>Jeden Tag ein Türchen bis Weihnachten</p><div id="count"></div></div>
+  <svg class="tree" aria-hidden="true" viewBox="0 0 100 142"><use href="#tree"/></svg>
 </header>
 <main id="grid" aria-label="Adventskalender"></main>
+<footer aria-hidden="true">
+  <svg class="tree" style="height:4rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <svg class="tree" style="height:7rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <svg class="tree" style="height:5rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <svg class="tree" style="height:8rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <svg class="tree" style="height:4.5rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <svg class="tree" style="height:6.5rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
+</footer>
+<div class="ground" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <div id="modal" role="dialog" aria-modal="true"><button class="close" aria-label="Schliessen">✕</button><div id="content"></div></div>
 
 <script>
 /* ============ HIER ANPASSEN ============ */
 const JAHR = 2026;
-const NAME = "Schatz";            // wie du sie nennst
-const TITEL = "Dein Adventskalender";
+const NAME = "Jenny";
+const TITEL = "Jennys Adventskalender";
+const WEIHNACHT = new Date(JAHR, 11, 24, 18, 0, 0);   // Countdown-Ziel: Heiligabend, 18:00 Uhr
 
+// An diesen Tagen gibt es ein Paket. Alle anderen Tage zeigen einen Spruch.
+// Alle Wochenenden und Sonntage sind Paket-Tage, nie mehr als zwei Spruch-Tage hintereinander.
+const PAKET_TAGE = [1, 2, 5, 6, 8, 10, 12, 13, 15, 17, 19, 20, 22, 24];
+
+const SPRUECHE = {
+  3:  "Du schaffst mehr, als du dir gerade zutraust.",
+  4:  "Kleine Schritte zählen auch. Heute reicht einer.",
+  7:  "Manchmal ist der beste Plan: einmal tief durchatmen und weitermachen.",
+  9:  "Du musst nicht perfekt sein, um gut zu sein.",
+  11: "Was du heute anfängst, fühlt sich morgen schon leichter an.",
+  14: "Glaub an dich. Ich tue es auch.",
+  16: "Auch graue Tage gehen vorbei, und du machst sie heller.",
+  18: "Du bist stärker, als du denkst.",
+  21: "Heute ist die längste Nacht des Jahres. Ab jetzt werden die Tage wieder heller, und das gilt auch für alles andere.",
+  23: "Du hast dieses Jahr mehr geschafft, als du dir eingestehst. Geniess die letzten Tage vor Weihnachten."
+};
+
+// Eigene Texte für einzelne Tage (überschreiben die Standardtexte)
 const TAGE = {
-  1: {
-    typ: "rolle",
-    titel: "Ein Brief für dich",
-    text: "Mein Schatz,\n\nhier kommt dein erster Gruss aus dem Kalender. Schreib hier deinen Liebesbrief hin – Absätze machst du mit einer Leerzeile.\n\nIn Liebe,\nDein Fäbu"
-  },
-  2: { titel: "Such dir eins aus", text: "Heute darfst du dir ein Päckchen aussuchen. Dazu ein kleiner Gruss von mir: …", geschenk: "" },
-  3: { titel: "Such dir eins aus", text: "Heute darfst du dir ein Päckchen aussuchen. Dazu ein kleiner Gruss von mir: …", geschenk: "" }
-  // 4 bis 24 nach demselben Muster ergänzen. Tage ohne eigenen Eintrag zeigen den Standardtext
-  // «Heute darfst du dir ein Päckchen aussuchen». Für Tage ohne Päckchen setzt du bei "geschenk"
-  // z. B. einen Gutschein oder eine Aufgabe ein.
+  1: { typ: "rolle", titel: "",
+       text: "Liebe Jenny!\n\nIch habe dir gesagt, dass ich dir dieses Jahr ein besonderes Weihnachtsgeschenk schenke, und es ist ein Adventskalender! Heute darfst du dir ein Paket deiner Wahl aussuchen :)\n\nIch liebe dich <3" },
+  24: { titel: "Frohe Weihnachten!", text: "Heute darfst du dir wieder ein Paket deiner Wahl aussuchen. Frohe Weihnachten, Jenny!" }
 };
 /* ======================================= */
 
 const grid = document.getElementById("grid"), modal = document.getElementById("modal"),
-      content = document.getElementById("content"), toast = document.getElementById("toast");
+      content = document.getElementById("content"), toast = document.getElementById("toast"), cnt = document.getElementById("count");
 document.title = TITEL;
 document.getElementById("title").textContent = TITEL;
-const TEST = new URLSearchParams(location.search).has("test");   // ?test zeigt alles zur Vorschau
+const TEST = new URLSearchParams(location.search).has("test");
 
 function offen(n){
   if (TEST) return true;
   const d = new Date();
   return d.getFullYear() > JAHR || (d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() >= n);
 }
+function heute(n){ const d = new Date(); return d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() === n; }
 function gelesen(){ try { return JSON.parse(localStorage.getItem("advent-" + JAHR)) || []; } catch(e){ return []; } }
 function merke(n){ try { const g = gelesen(); if(!g.includes(n)){ g.push(n); localStorage.setItem("advent-" + JAHR, JSON.stringify(g)); } } catch(e){} }
 function meldung(t){ toast.textContent = t; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); }
 function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function inhalt(n){
+  if (TAGE[n]) return TAGE[n];
+  if (PAKET_TAGE.includes(n)) return { titel: "Ein Paket für dich", text: "Heute darfst du dir ein Paket deiner Wahl aussuchen." };
+  return { typ: "spruch", titel: "Ein Gedanke für heute", text: SPRUECHE[n] || "Du machst das richtig gut." };
+}
 
 function bauen(){
   grid.innerHTML = "";
   const g = gelesen();
   for (let n = 1; n <= 24; n++){
     const b = document.createElement("button");
-    b.className = "door" + (offen(n) ? "" : " locked") + (g.includes(n) ? " done" : "");
+    b.className = "door" + (offen(n) ? "" : " locked") + (g.includes(n) ? " done" : "") + (heute(n) ? " today" : "");
     b.textContent = n;
     b.setAttribute("aria-label", "Türchen " + n);
     b.onclick = () => oeffnen(n, b);
@@ -112,15 +163,14 @@ function oeffnen(n, b){
     meldung("Türchen " + n + " öffnet sich am " + n + ". Dezember.");
     return;
   }
-  const t = TAGE[n] || { titel: "Türchen " + n, text: "Heute darfst du dir ein Päckchen aussuchen.", geschenk: "" };
+  const t = inhalt(n);
   if (t.typ === "rolle"){
-    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter"><h2>' + esc(t.titel) +
-      '</h2>' + esc(t.text) + '<br><span class="seal">♥</span></div></div><div class="rod"></div></div>';
+    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' +
+      (t.titel ? '<h2>' + esc(t.titel) + '</h2>' : "") + esc(t.text) + '<br><span class="seal">♥</span></div></div><div class="rod"></div></div>';
     modal.classList.add("show");
     setTimeout(() => content.firstChild.classList.add("open"), 250);
   } else {
-    content.innerHTML = '<div class="card"><h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p>' +
-      (t.geschenk ? '<p class="gift">' + esc(t.geschenk) + '</p>' : "") + '</div>';
+    content.innerHTML = '<div class="card' + (t.typ === "spruch" ? " spruch" : "") + '"><h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p></div>';
     modal.classList.add("show");
   }
   merke(n);
@@ -132,6 +182,21 @@ modal.querySelector(".close").onclick = schliessen;
 modal.addEventListener("click", e => { if (e.target === modal) schliessen(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
 
+function tick(){
+  const s = Math.floor((WEIHNACHT - new Date()) / 1000);
+  if (s <= 0){ cnt.innerHTML = '<p class="fro">Frohe Weihnachten, ' + NAME + '!</p>'; return; }
+  const v = [[Math.floor(s / 86400), "Tage"], [Math.floor(s % 86400 / 3600), "Std."], [Math.floor(s % 3600 / 60), "Min."], [s % 60, "Sek."]];
+  cnt.innerHTML = '<div class="boxes">' + v.map(x => '<div class="box"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join("") +
+    '</div><p>bis Heiligabend</p>';
+}
+tick(); setInterval(tick, 1000);
+
+for (let i = 0; i < 34; i++){
+  const f = document.createElement("div"), z = 3 + Math.random() * 5;
+  f.className = "flake";
+  f.style.cssText = "left:" + Math.random() * 100 + "%;width:" + z + "px;height:" + z + "px;animation-duration:" + (9 + Math.random() * 10) + "s;animation-delay:-" + Math.random() * 18 + "s";
+  document.body.appendChild(f);
+}
 bauen();
 </script>
 </body>
