@@ -1,1 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Adventskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
+<style>
+:root{--night:#101a2b;--night2:#1b2a44;--gold:#d9b45a;--paper:#ecd9a8;--ink:#3b2410;--wax:#8e2a2f;--pine:#25513f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Cormorant Garamond",Georgia,serif;color:#f4ead2;font-size:1.2rem;
+ background:radial-gradient(ellipse at 50% 0,var(--night2),var(--night) 70%) fixed;padding:2rem 1rem 3rem}
+header{text-align:center;max-width:36rem;margin:0 auto 2rem}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:0 0 .4rem;color:var(--gold);font-weight:700}
+header p{margin:0;opacity:.85;font-style:italic}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.8rem;max-width:44rem;margin:0 auto}
+.door{aspect-ratio:3/4;border:2px solid var(--gold);border-radius:.4rem .4rem .2rem .2rem;color:#fff;font:700 1.9rem "Cormorant Garamond",Georgia,serif;
+ cursor:pointer;position:relative;background:var(--wax);box-shadow:inset 0 0 0 4px rgba(0,0,0,.15)}
+.door:nth-child(3n+2){background:var(--pine)}
+.door:nth-child(3n){background:#3a4f7a}
+.door.locked{filter:saturate(.35) brightness(.7)}
+.door.done{background:transparent!important;border-style:dashed;color:var(--gold);box-shadow:none}
+.door.done::after{content:"geöffnet";position:absolute;bottom:.3rem;left:0;right:0;font-size:.8rem;font-weight:500;font-style:italic}
+.door:focus-visible,.close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.door.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,200%);background:var(--gold);color:var(--ink);padding:.6rem 1.1rem;border-radius:.4rem;transition:transform .3s;max-width:90vw;text-align:center;font-weight:700}
+#toast.show{transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;background:rgba(5,9,16,.88);display:none;align-items:center;justify-content:center;padding:1rem;overflow:auto;z-index:5}
+#modal.show{display:flex}
+.close{position:fixed;top:1rem;right:1rem;background:none;border:2px solid var(--gold);color:var(--gold);border-radius:50%;width:2.6rem;height:2.6rem;font-size:1.3rem;cursor:pointer}
+.card{background:var(--paper);color:var(--ink);padding:1.6rem 1.8rem;border-radius:.5rem;max-width:30rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card h2{margin:0 0 .6rem;color:var(--wax)}
+.card p{margin:.5rem 0;line-height:1.5}
+.gift{margin-top:1rem;padding-top:.8rem;border-top:1px solid rgba(59,36,16,.35);font-weight:700}
+/* Pergamentrolle */
+.scroll{width:min(30rem,100%)}
+.rod{height:1.3rem;border-radius:1rem;background:linear-gradient(#a8743a,#6b4219 60%,#3b2410);box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative;z-index:1}
+.paper{background:linear-gradient(90deg,#d8c18a,var(--paper) 12%,var(--paper) 88%,#d8c18a);color:var(--ink);
+ max-height:0;overflow:hidden;margin:0 .8rem;transition:max-height 2.6s ease-in-out}
+.scroll.open .paper{max-height:min(68vh,40rem);overflow:auto}
+.letter{padding:1.4rem 1.5rem;opacity:0;transition:opacity 1.4s 1.2s;font-size:1.3rem;line-height:1.55;white-space:pre-line}
+.scroll.open .letter{opacity:1}
+.letter h2{margin:0 0 .6rem;font-style:italic}
+.seal{display:inline-block;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--wax);color:#f4d9d9;text-align:center;line-height:2.6rem;margin-top:.8rem;font-size:1.3rem}
+@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Für dich</h1>
+  <p id="sub">Jeden Tag ein Türchen bis Weihnachten</p>
+</header>
+<main id="grid" aria-label="Adventskalender"></main>
+<div id="toast" role="status"></div>
+<div id="modal" role="dialog" aria-modal="true"><button class="close" aria-label="Schliessen">✕</button><div id="content"></div></div>
 
+<script>
+/* ============ HIER ANPASSEN ============ */
+const JAHR = 2026;
+const NAME = "Schatz";            // wie du sie nennst
+const TITEL = "Dein Adventskalender";
+
+const TAGE = {
+  1: {
+    typ: "rolle",
+    titel: "Ein Brief für dich",
+    text: "Mein Schatz,\n\nhier kommt dein erster Gruss aus dem Kalender. Schreib hier deinen Liebesbrief hin – Absätze machst du mit einer Leerzeile.\n\nIn Liebe,\nDein Fäbu"
+  },
+  2: { titel: "Such dir eins aus", text: "Heute darfst du dir ein Päckchen aussuchen. Dazu ein kleiner Gruss von mir: …", geschenk: "" },
+  3: { titel: "Such dir eins aus", text: "Heute darfst du dir ein Päckchen aussuchen. Dazu ein kleiner Gruss von mir: …", geschenk: "" }
+  // 4 bis 24 nach demselben Muster ergänzen. Tage ohne eigenen Eintrag zeigen den Standardtext
+  // «Heute darfst du dir ein Päckchen aussuchen». Für Tage ohne Päckchen setzt du bei "geschenk"
+  // z. B. einen Gutschein oder eine Aufgabe ein.
+};
+/* ======================================= */
+
+const grid = document.getElementById("grid"), modal = document.getElementById("modal"),
+      content = document.getElementById("content"), toast = document.getElementById("toast");
+document.title = TITEL;
+document.getElementById("title").textContent = TITEL;
+const TEST = new URLSearchParams(location.search).has("test");   // ?test zeigt alles zur Vorschau
+
+function offen(n){
+  if (TEST) return true;
+  const d = new Date();
+  return d.getFullYear() > JAHR || (d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() >= n);
+}
+function gelesen(){ try { return JSON.parse(localStorage.getItem("advent-" + JAHR)) || []; } catch(e){ return []; } }
+function merke(n){ try { const g = gelesen(); if(!g.includes(n)){ g.push(n); localStorage.setItem("advent-" + JAHR, JSON.stringify(g)); } } catch(e){} }
+function meldung(t){ toast.textContent = t; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); }
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function bauen(){
+  grid.innerHTML = "";
+  const g = gelesen();
+  for (let n = 1; n <= 24; n++){
+    const b = document.createElement("button");
+    b.className = "door" + (offen(n) ? "" : " locked") + (g.includes(n) ? " done" : "");
+    b.textContent = n;
+    b.setAttribute("aria-label", "Türchen " + n);
+    b.onclick = () => oeffnen(n, b);
+    grid.appendChild(b);
+  }
+}
+
+function oeffnen(n, b){
+  if (!offen(n)){
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    meldung("Türchen " + n + " öffnet sich am " + n + ". Dezember.");
+    return;
+  }
+  const t = TAGE[n] || { titel: "Türchen " + n, text: "Heute darfst du dir ein Päckchen aussuchen.", geschenk: "" };
+  if (t.typ === "rolle"){
+    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter"><h2>' + esc(t.titel) +
+      '</h2>' + esc(t.text) + '<br><span class="seal">♥</span></div></div><div class="rod"></div></div>';
+    modal.classList.add("show");
+    setTimeout(() => content.firstChild.classList.add("open"), 250);
+  } else {
+    content.innerHTML = '<div class="card"><h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p>' +
+      (t.geschenk ? '<p class="gift">' + esc(t.geschenk) + '</p>' : "") + '</div>';
+    modal.classList.add("show");
+  }
+  merke(n);
+  bauen();
+  modal.querySelector(".close").focus();
+}
+function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; }
+modal.querySelector(".close").onclick = schliessen;
+modal.addEventListener("click", e => { if (e.target === modal) schliessen(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
+
+bauen();
+</script>
+</body>
+</html>
