@@ -5,179 +5,225 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jennys Adventskalender</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-:root{--night:#0b1a2e;--night2:#1c3150;--gold:#e8c36a;--paper:#ecd9a8;--ink:#3b2410;--red:#b3262e;--fir:#1f5a3f;--snow:#f2f6fb}
+:root{--night:#0f1b3d;--gold:#ffd24a;--paper:#e9d8a6;--ink:#2b1b0e;--red:#e63946;--green:#2e8b57}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:"Cormorant Garamond",Georgia,serif;color:#f6efdc;font-size:1.2rem;overflow-x:hidden;
- background:radial-gradient(ellipse at 50% 0,var(--night2),var(--night) 75%) fixed}
-.lights{height:1.2rem;animation:glow 3s ease-in-out infinite alternate;background-repeat:repeat-x;background-size:4.8rem 1.2rem;
- background-image:radial-gradient(circle,#e8c36a 0 .22rem,transparent .3rem),radial-gradient(circle,#e24b52 0 .22rem,transparent .3rem),
- radial-gradient(circle,#5ec58b 0 .22rem,transparent .3rem),radial-gradient(circle,#6fb4ff 0 .22rem,transparent .3rem);
- background-position:0 0,1.2rem 0,2.4rem 0,3.6rem 0}
-@keyframes glow{from{filter:brightness(.75)}to{filter:brightness(1.25)}}
-.tree{width:clamp(3rem,11vw,6rem);height:auto;color:var(--fir);flex:none}
-header{display:flex;align-items:flex-end;justify-content:center;gap:1rem;max-width:44rem;margin:1.2rem auto 1.5rem;padding:0 1rem;text-align:center}
-h1{font-size:clamp(2rem,6vw,3.2rem);margin:0;color:var(--gold);font-weight:700;line-height:1.1}
-header p{margin:.3rem 0 0;font-style:italic;opacity:.9}
-.boxes{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
-.box{border:2px solid var(--gold);border-radius:.4rem;min-width:3.9rem;padding:.3rem .2rem;background:rgba(0,0,0,.25)}
-.box b{display:block;font-size:1.9rem;line-height:1.1}
-.box span{font-size:.95rem;opacity:.85}
-.fro{font-size:1.6rem;color:var(--gold);font-weight:700}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.8rem;max-width:44rem;margin:0 auto;padding:0 1rem}
-.door{aspect-ratio:3/4;border:2px solid var(--gold);border-radius:.4rem .4rem .2rem .2rem;color:#fff;font:700 1.9rem "Cormorant Garamond",Georgia,serif;
- cursor:pointer;position:relative;background:var(--red);box-shadow:inset 0 0 0 4px rgba(0,0,0,.15);text-shadow:0 1px 3px #000}
-.door:nth-child(even){background:var(--fir)}
-.door::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.45rem;margin-left:-.22rem;background:rgba(232,195,106,.45)}
-.door.locked{filter:saturate(.35) brightness(.7)}
-.door.today{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
-.door.done{background:transparent!important;border-style:dashed;color:var(--gold);box-shadow:none;text-shadow:none}
+body{margin:0;min-height:100vh;font-family:"VT323",monospace;font-size:1.5rem;color:#fff;background:var(--night);overflow-x:hidden}
+body::before{content:"";position:fixed;left:20px;top:30px;width:4px;height:4px;background:#fff;opacity:.7;pointer-events:none;
+ box-shadow:90px 130px #fff,210px 50px var(--gold),340px 210px #fff,470px 90px #fff,600px 260px var(--gold),720px 40px #fff,860px 170px #fff,980px 70px var(--gold),1100px 230px #fff,1230px 110px #fff,150px 380px #fff,400px 450px var(--gold),780px 420px #fff}
+canvas,img{image-rendering:pixelated}
+.lights{display:flex;justify-content:space-around;padding:6px 0}
+.lights i{width:10px;height:10px;animation:blink 1s steps(2) infinite}
+.lights i:nth-child(4n+1){background:#ffd24a}.lights i:nth-child(4n+2){background:#e63946;animation-delay:.25s}
+.lights i:nth-child(4n+3){background:#58d68d;animation-delay:.5s}.lights i:nth-child(4n){background:#58a6ff;animation-delay:.75s}
+@keyframes blink{50%{opacity:.25}}
+header{display:flex;align-items:flex-end;justify-content:center;gap:1rem;max-width:46rem;margin:1rem auto 1.5rem;padding:0 1rem;text-align:center}
+h1{font:clamp(.95rem,4.6vw,1.8rem)/1.5 "Press Start 2P",monospace;margin:0;color:var(--gold);text-shadow:3px 3px 0 #000}
+header p{margin:.4rem 0 0}
+.boxes{display:flex;gap:.5rem;justify-content:center;margin-top:.8rem}
+.px{border:4px solid #000;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.25)}
+.box{background:#1d2a5c;min-width:4.2rem;padding:.5rem .2rem}
+.box b{display:block;font:1rem "Press Start 2P",monospace;margin-bottom:.3rem}
+.box span{font-size:1.1rem;opacity:.85}
+.fro{font:1rem/1.6 "Press Start 2P",monospace;color:var(--gold)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5rem,1fr));gap:.8rem;max-width:46rem;margin:0 auto;padding:0 1rem}
+.door{aspect-ratio:3/4;color:#fff;font:.95rem "Press Start 2P",monospace;cursor:pointer;position:relative;background:var(--red);text-shadow:2px 2px 0 #000}
+.door:nth-child(even){background:var(--green)}
+.door::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 4px);width:8px;background:rgba(255,210,74,.55)}
+.door span{position:relative}
+.door.locked{filter:grayscale(.8) brightness(.6)}
+.door.today{outline:4px solid var(--gold);animation:blink 1s steps(2) infinite}
+.door.done{background:#1d2a5c!important;color:var(--gold);text-shadow:none;border-style:dashed;border-color:var(--gold);box-shadow:none}
 .door.done::before{display:none}
-.door.done::after{content:"geöffnet";position:absolute;bottom:.3rem;left:0;right:0;font-size:.8rem;font-weight:500;font-style:italic}
-.door:focus-visible,.close:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.door.shake{animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-footer{margin-top:3rem;display:flex;align-items:flex-end;justify-content:space-around;padding:0 1rem}
-footer .tree{width:auto}
-.ground{height:2.2rem;background:var(--snow);border-radius:50% 50% 0 0/1.2rem 1.2rem 0 0}
-.flake{position:fixed;top:-12px;background:#fff;border-radius:50%;opacity:.8;pointer-events:none;animation:fall linear infinite;z-index:1}
+.door.done::after{content:"geöffnet";position:absolute;bottom:.2rem;left:0;right:0;font:1rem "VT323",monospace}
+.door:focus-visible,.close:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.door.shake{animation:shake .4s steps(4)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+footer{margin-top:2.5rem;display:flex;align-items:flex-end;justify-content:space-around;padding:0 1rem}
+.ground{height:28px;background:#f2f6fb;border-top:4px solid #cfd9e8}
+.flake{position:fixed;top:-12px;background:#fff;opacity:.85;pointer-events:none;animation:fall linear infinite;z-index:1}
 @keyframes fall{to{transform:translate(30px,105vh)}}
-#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,200%);background:var(--gold);color:var(--ink);padding:.6rem 1.1rem;border-radius:.4rem;transition:transform .3s;max-width:90vw;text-align:center;font-weight:700;z-index:9}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,200%);background:var(--gold);color:#000;padding:.5rem 1rem;border:4px solid #000;transition:transform .3s steps(4);max-width:90vw;text-align:center;z-index:9}
 #toast.show{transform:translate(-50%,0)}
-#modal{position:fixed;inset:0;background:rgba(5,9,16,.88);display:none;align-items:center;justify-content:center;padding:1rem;overflow:auto;z-index:5}
+#modal{position:fixed;inset:0;background:rgba(5,8,20,.92);display:none;padding:1rem;overflow:auto;z-index:5}
 #modal.show{display:flex}
-.close{position:fixed;top:1rem;right:1rem;background:none;border:2px solid var(--gold);color:var(--gold);border-radius:50%;width:2.6rem;height:2.6rem;font-size:1.3rem;cursor:pointer}
-.card{background:var(--paper);color:var(--ink);padding:1.6rem 1.8rem;border-radius:.5rem;max-width:30rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5);border-top:.5rem solid var(--red)}
-.card h2{margin:0 0 .6rem;color:var(--red)}
-.card p{margin:.5rem 0;line-height:1.5}
-.card.spruch{border-top-color:var(--fir)}
-.card.spruch h2{color:var(--fir)}
-.card.spruch p{font-size:1.6rem;font-style:italic;text-align:center}
-.scroll{width:min(30rem,100%)}
-.rod{height:1.3rem;border-radius:1rem;background:linear-gradient(#a8743a,#6b4219 60%,#3b2410);box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative;z-index:1}
-.paper{background:linear-gradient(90deg,#d8c18a,var(--paper) 12%,var(--paper) 88%,#d8c18a);color:var(--ink);max-height:0;overflow:hidden;margin:0 .8rem;transition:max-height 2.6s ease-in-out}
-.scroll.open .paper{max-height:min(68vh,40rem);overflow:auto}
-.letter{padding:1.4rem 1.5rem;opacity:0;transition:opacity 1.4s 1.2s;font-size:1.35rem;line-height:1.55;white-space:pre-line}
+#content{margin:auto;width:min(30rem,100%)}
+.close{position:fixed;top:1rem;right:1rem;background:var(--red);border:4px solid #000;color:#fff;width:2.8rem;height:2.8rem;font:1rem "Press Start 2P",monospace;cursor:pointer;z-index:6}
+.card{background:var(--paper);color:var(--ink);padding:1.2rem 1.4rem;box-shadow:6px 6px 0 #000;border:4px solid #000}
+.card h2{font:.85rem/1.6 "Press Start 2P",monospace;margin:.8rem 0 .4rem;color:#9b2335}
+.card p{margin:.4rem 0;line-height:1.15;font-size:1.6rem}
+.card.spruch h2{color:var(--green)}
+.card.spruch p{font-size:1.9rem;text-align:center}
+.hero{display:flex;justify-content:center}
+.hname{font:.8rem/1.5 "Press Start 2P",monospace;text-align:center;margin-top:.6rem;color:#243b8c}
+.power{text-align:center;font-size:1.3rem;opacity:.85}
+.rod{height:20px;background:#8d5524;border:4px solid #000;position:relative;z-index:1}
+.paper{background:var(--paper);color:var(--ink);max-height:0;overflow:hidden;margin:0 14px;border-left:4px solid #000;border-right:4px solid #000;transition:max-height 2.6s steps(26)}
+.scroll.open .paper{max-height:min(68vh,44rem);overflow:auto}
+.letter{padding:1.2rem 1.3rem;opacity:0;transition:opacity 1.4s 1.2s steps(6);font-size:1.7rem;line-height:1.15;white-space:pre-line}
 .scroll.open .letter{opacity:1}
-.seal{display:inline-block;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--red);color:#f4d9d9;text-align:center;line-height:2.6rem;margin-top:.8rem;font-size:1.3rem}
-@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake,.lights{animation:none}.flake{display:none}}
+.lvl{font:.6rem "Press Start 2P",monospace;text-align:center;color:#9b2335;margin-bottom:.6rem;animation:blink 1s steps(2) infinite}
+.hero>*{animation-duration:1.3s;animation-timing-function:steps(13);animation-fill-mode:both}
+.a0>*{animation-name:drop}.a1>*{animation-name:inL}.a2>*{animation-name:inR}.a3>*{animation-name:turn}
+.a4>*{animation-name:grow}.a5>*{animation-name:hop}.a6>*{animation-name:wob}.a7>*{animation-name:flick}
+@keyframes drop{0%{transform:translateY(-320px)}60%{transform:none}75%{transform:translateY(-30px)}100%{transform:none}}
+@keyframes inL{from{transform:translateX(-110vw)}}
+@keyframes inR{from{transform:translateX(110vw)}}
+@keyframes turn{25%{transform:scaleX(0)}50%{transform:scaleX(-1)}75%{transform:scaleX(0)}}
+@keyframes grow{0%{transform:scale(0)}70%{transform:scale(1.3)}}
+@keyframes hop{20%,60%,90%{transform:translateY(-40px)}0%,40%,80%{transform:none}}
+@keyframes wob{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@keyframes flick{0%,20%,40%{opacity:0}10%,30%,50%,100%{opacity:1}}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:7}
+#fx>*{position:absolute;animation:fly linear forwards;animation-timing-function:steps(18)}
+@keyframes fly{80%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#xp{margin-top:.8rem}
+.bar{display:flex;gap:2px;justify-content:center;margin-top:.3rem}
+.bar i{width:8px;height:14px;background:#1d2a5c;border:1px solid #000}
+.bar i.on{background:var(--gold)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(rgba(0,0,0,.1) 0 1px,transparent 1px 3px)}
+@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake,.door.today,.lights i{animation:none}.flake,#fx{display:none}.hero>*,.lvl{animation:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tree" viewBox="0 0 100 142">
-<polygon points="50,12 80,52 65,52 90,90 72,90 100,126 0,126 28,90 10,90 35,52 20,52" fill="currentColor"/>
-<rect x="43" y="126" width="14" height="14" fill="#5a3a1e"/><circle cx="50" cy="10" r="6" fill="#e8c36a"/>
-<circle cx="36" cy="84" r="3.5" fill="#e24b52"/><circle cx="62" cy="112" r="3.5" fill="#e8c36a"/><circle cx="46" cy="54" r="3.5" fill="#6fb4ff"/>
-</symbol></svg>
-<div class="lights" aria-hidden="true"></div>
+<div class="lights" id="lights" aria-hidden="true"></div>
 <header>
-  <svg class="tree" aria-hidden="true" viewBox="0 0 100 142"><use href="#tree"/></svg>
-  <div><h1 id="title"></h1><p>Jeden Tag ein Türchen bis Weihnachten</p><div id="count"></div></div>
-  <svg class="tree" aria-hidden="true" viewBox="0 0 100 142"><use href="#tree"/></svg>
+  <span data-tree="5" aria-hidden="true"></span>
+  <div><h1 id="title"></h1><p>SPIELER 1: JENNY</p><p>Jeden Tag ein Türchen bis Weihnachten</p><div id="count"></div><div id="xp"></div></div>
+  <span data-tree="5" aria-hidden="true"></span>
 </header>
 <main id="grid" aria-label="Adventskalender"></main>
-<footer aria-hidden="true">
-  <svg class="tree" style="height:4rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
-  <svg class="tree" style="height:7rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
-  <svg class="tree" style="height:5rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
-  <svg class="tree" style="height:8rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
-  <svg class="tree" style="height:4.5rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
-  <svg class="tree" style="height:6.5rem" viewBox="0 0 100 142"><use href="#tree"/></svg>
-</footer>
+<footer aria-hidden="true"><span data-tree="5"></span><span data-tree="8"></span><span data-tree="6"></span><span data-tree="10"></span><span data-tree="5"></span><span data-tree="7"></span></footer>
 <div class="ground" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
-<div id="modal" role="dialog" aria-modal="true"><button class="close" aria-label="Schliessen">✕</button><div id="content"></div></div>
+<div id="modal" role="dialog" aria-modal="true"><button class="close" aria-label="Schliessen">X</button><div id="content"></div></div>
 
 <script>
 /* ============ HIER ANPASSEN ============ */
 const JAHR = 2026;
 const NAME = "Jenny";
 const TITEL = "Jennys Adventskalender";
-const WEIHNACHT = new Date(JAHR, 11, 24, 18, 0, 0);   // Countdown-Ziel: Heiligabend, 18:00 Uhr
+const WEIHNACHT = new Date(JAHR, 11, 24, 18, 0, 0);
 
-// An diesen Tagen gibt es ein Paket. Alle anderen Tage zeigen einen Spruch.
-// Alle Wochenenden und Sonntage sind Paket-Tage, nie mehr als zwei Spruch-Tage hintereinander.
 const PAKET_TAGE = [1, 2, 5, 6, 8, 10, 12, 13, 15, 17, 19, 20, 22, 24];
-
 const SPRUECHE = {
-  3:  "Du schaffst mehr, als du dir gerade zutraust.",
-  4:  "Kleine Schritte zählen auch. Heute reicht einer.",
-  7:  "Manchmal ist der beste Plan: einmal tief durchatmen und weitermachen.",
-  9:  "Du musst nicht perfekt sein, um gut zu sein.",
-  11: "Was du heute anfängst, fühlt sich morgen schon leichter an.",
-  14: "Glaub an dich. Ich tue es auch.",
-  16: "Auch graue Tage gehen vorbei, und du machst sie heller.",
-  18: "Du bist stärker, als du denkst.",
+  3: "Du schaffst mehr, als du dir gerade zutraust.", 4: "Kleine Schritte zählen auch. Heute reicht einer.",
+  7: "Manchmal ist der beste Plan: einmal tief durchatmen und weitermachen.", 9: "Du musst nicht perfekt sein, um gut zu sein.",
+  11: "Was du heute anfängst, fühlt sich morgen schon leichter an.", 14: "Glaub an dich. Ich tue es auch.",
+  16: "Auch graue Tage gehen vorbei, und du machst sie heller.", 18: "Du bist stärker, als du denkst.",
   21: "Heute ist die längste Nacht des Jahres. Ab jetzt werden die Tage wieder heller, und das gilt auch für alles andere.",
   23: "Du hast dieses Jahr mehr geschafft, als du dir eingestehst. Geniess die letzten Tage vor Weihnachten."
 };
-
-// Eigene Texte für einzelne Tage (überschreiben die Standardtexte)
 const TAGE = {
-  1: { typ: "rolle", titel: "",
-       text: "Liebe Jenny!\n\nIch habe dir gesagt, dass ich dir dieses Jahr ein besonderes Weihnachtsgeschenk schenke, und es ist ein Adventskalender! Heute darfst du dir ein Paket deiner Wahl aussuchen :)\n\nIch liebe dich <3" },
+  1: { typ: "rolle", text: "Liebe Jenny!\n\nIch habe dir gesagt, dass ich dir dieses Jahr ein besonderes Weihnachtsgeschenk schenke, und es ist ein Adventskalender! Heute darfst du dir ein Paket deiner Wahl aussuchen :)\n\nIch liebe dich <3\n\n" },
   24: { titel: "Frohe Weihnachten!", text: "Heute darfst du dir wieder ein Paket deiner Wahl aussuchen. Frohe Weihnachten, Jenny!" }
 };
+// Helden: [Name, Superkraft, Maske, Anzug, Umhang]
+const HELDEN = [
+ ["Kapitän Kuschel","Umarmungen in Lichtgeschwindigkeit","#e63946","#2457a6","#8c1c24"],
+ ["Frau Funkel","Funkelt bei jedem Wetter","#ffd24a","#7b2cbf","#4a1a7a"],
+ ["Doktor Dauerlächeln","Gute Laune ist ansteckend","#2e8b57","#f4a261","#1f5f3d"],
+ ["Captain Keks","Findet überall Plätzchen","#8d5524","#e9c46a","#5a3416"],
+ ["Madame Mut","Fürchtet sich vor nichts ausser Spinnen","#e63946","#2b2d42","#8d0f1b"],
+ ["Glühwein-Gigant","Wärmt von innen","#9b2335","#c0392b","#5e1220"],
+ ["Sternschnuppe","Erfüllt Wünsche im Vorbeiflug","#58a6ff","#0b3d91","#1d6fd1"],
+ ["Nasch-Ninja","Klaut lautlos Schokolade","#222222","#4a2c2a","#111111"],
+ ["Lady Lichterkette","Bringt Licht in jeden Raum","#ffd24a","#2e8b57","#1b5e3a"],
+ ["Frau Frost","Kühlt jeden Streit sofort ab","#bde0fe","#3a86c8","#9bc7ee"],
+ ["Käpt'n Schnee","Baut Schneemänner in Rekordzeit","#ffffff","#58a6ff","#cfe3f8"],
+ ["Zimtstern","Duftet nach Weihnachten","#c97b3a","#e63946","#8d4a1a"],
+ ["Tannenwächter","Beschützt jeden Baum","#2e8b57","#6b4423","#1b5e3a"],
+ ["Rentier-Rakete","Fliegt, wenn niemand schaut","#8d5524","#e63946","#5a3416"],
+ ["Plätzchen-Phantom","Plötzlich ist ein Plätzchen weg","#ececec","#7b2cbf","#4a1a7a"],
+ ["Kerzenkraft","Leuchtet in dunklen Stunden","#ffb703","#e63946","#9b2335"],
+ ["Wunschwind","Bläst Sorgen davon","#7ae7c7","#1d7874","#0f4c4a"],
+ ["Herzblitz","Trifft immer ins Herz","#ff4d6d","#7b2cbf","#c9184a"],
+ ["Kristall-Kriegerin","Unzerbrechlich und glitzernd","#9bf6ff","#3a0ca3","#4895ef"],
+ ["Lebkuchen-Legende","Hält jedem Zuckerguss stand","#8d5524","#ffd6e0","#5a3416"],
+ ["Lichtbringer","Bringt die Sonne zurück","#ffd24a","#ff8c00","#d35400"],
+ ["Mitternachtsmütze","Schläft nie vor Mitternacht","#240046","#5a189a","#10002b"],
+ ["Nordlicht","Tanzt am Himmel","#00f5d4","#2b2d42","#00bbf9"],
+ ["Super-Jenny","Macht jeden Tag heller","#e63946","#2457a6","#b3262e"]
+];
 /* ======================================= */
 
-const grid = document.getElementById("grid"), modal = document.getElementById("modal"),
-      content = document.getElementById("content"), toast = document.getElementById("toast"), cnt = document.getElementById("count");
-document.title = TITEL;
-document.getElementById("title").textContent = TITEL;
-const TEST = new URLSearchParams(location.search).has("test");
+const KOERPER = ["...MMMM...","..MMMMMM..","..MHHHHM..","..MKHHKM..","...HHHH...","..CSSSSC..",".CCSEESCC.",".CSSEESSC.",".CSSSSSSC.","..SSBBSS..","..SS..SS..","..SS..SS..","..BB..BB..",".BBB..BBB."];
+const BAUM = [".....Y.....","....GGG....","...GGRGG...","..GGGGGGG..",".GGGGGGLGG.","..GGGGGGG..",".GGGGGRGGG.","GGGLGGGGYGG","GGLGGGGGYGG","....TTT....","....TTT...."];
+const HAUT = ["#f5cfa0","#e0ac69","#c68642","#8d5524"];
 
-function offen(n){
-  if (TEST) return true;
-  const d = new Date();
-  return d.getFullYear() > JAHR || (d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() >= n);
+const grid = document.getElementById("grid"), modal = document.getElementById("modal"), content = document.getElementById("content"),
+      toast = document.getElementById("toast"), cnt = document.getElementById("count");
+document.title = TITEL; document.getElementById("title").textContent = TITEL;
+const Q = new URLSearchParams(location.search), TEST = Q.has("test");
+
+function sprite(rows, pal, scale){
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const x = c.getContext("2d");
+  rows.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
+  c.style.width = c.width * scale + "px"; c.style.height = c.height * scale + "px";
+  return c;
 }
+function heroEl(n){
+  const h = HELDEN[n-1];
+  return sprite(KOERPER, {M: h[2], S: h[3], C: h[4], E: "#ffd24a", B: "#2b1b0e", K: "#111111", H: HAUT[n % 4]}, 10);
+}
+document.querySelectorAll("[data-tree]").forEach(el => el.appendChild(sprite(BAUM, {G: "#2e8b57", R: "#e63946", Y: "#ffd24a", L: "#58a6ff", T: "#6b4423"}, +el.dataset.tree)));
+document.getElementById("lights").innerHTML = "<i></i>".repeat(28);
+
+function offen(n){ if (TEST) return true; const d = new Date(); return d.getFullYear() > JAHR || (d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() >= n); }
 function heute(n){ const d = new Date(); return d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() === n; }
 function gelesen(){ try { return JSON.parse(localStorage.getItem("advent-" + JAHR)) || []; } catch(e){ return []; } }
-function merke(n){ try { const g = gelesen(); if(!g.includes(n)){ g.push(n); localStorage.setItem("advent-" + JAHR, JSON.stringify(g)); } } catch(e){} }
+function merke(n){ if (TEST) return; try { const g = gelesen(); if (!g.includes(n)) { g.push(n); localStorage.setItem("advent-" + JAHR, JSON.stringify(g)); } } catch(e){} }
 function meldung(t){ toast.textContent = t; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); }
 function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
-
 function inhalt(n){
   if (TAGE[n]) return TAGE[n];
   if (PAKET_TAGE.includes(n)) return { titel: "Ein Paket für dich", text: "Heute darfst du dir ein Paket deiner Wahl aussuchen." };
   return { typ: "spruch", titel: "Ein Gedanke für heute", text: SPRUECHE[n] || "Du machst das richtig gut." };
 }
-
 function bauen(){
-  grid.innerHTML = "";
-  const g = gelesen();
+  grid.innerHTML = ""; const g = gelesen(); xp(g.length);
   for (let n = 1; n <= 24; n++){
     const b = document.createElement("button");
-    b.className = "door" + (offen(n) ? "" : " locked") + (g.includes(n) ? " done" : "") + (heute(n) ? " today" : "");
-    b.textContent = n;
-    b.setAttribute("aria-label", "Türchen " + n);
-    b.onclick = () => oeffnen(n, b);
-    grid.appendChild(b);
+    b.className = "door px" + (offen(n) ? "" : " locked") + (g.includes(n) ? " done" : "") + (heute(n) ? " today" : "");
+    b.innerHTML = "<span>" + n + "</span>"; b.setAttribute("aria-label", "Türchen " + n);
+    b.onclick = () => oeffnen(n, b); grid.appendChild(b);
   }
 }
-
 function oeffnen(n, b){
-  if (!offen(n)){
-    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
-    meldung("Türchen " + n + " öffnet sich am " + n + ". Dezember.");
-    return;
-  }
-  const t = inhalt(n);
+  if (!offen(n)){ b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); meldung("Türchen " + n + " öffnet sich am " + n + ". Dezember."); return; }
+  const t = inhalt(n), h = HELDEN[n-1];
+  const held = '<div class="lvl">* HELD FREIGESCHALTET *</div><div class="hero a' + ((n - 1) % 8) + '"></div><div class="hname">' + esc(h[0]) + '</div><div class="power">Superkraft: ' + esc(h[1]) + '</div>';
   if (t.typ === "rolle"){
-    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' +
-      (t.titel ? '<h2>' + esc(t.titel) + '</h2>' : "") + esc(t.text) + '<br><span class="seal">♥</span></div></div><div class="rod"></div></div>';
-    modal.classList.add("show");
+    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' + esc(t.text) + held + '</div></div><div class="rod"></div></div>';
     setTimeout(() => content.firstChild.classList.add("open"), 250);
   } else {
-    content.innerHTML = '<div class="card' + (t.typ === "spruch" ? " spruch" : "") + '"><h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p></div>';
-    modal.classList.add("show");
+    content.innerHTML = '<div class="card' + (t.typ === "spruch" ? " spruch" : "") + '">' + held + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p></div>';
   }
-  merke(n);
-  bauen();
-  modal.querySelector(".close").focus();
+  content.querySelector(".hero").appendChild(heroEl(n)); effekt(Math.floor((n - 1) / 8));
+  modal.classList.add("show"); merke(n); bauen(); modal.querySelector(".close").focus();
 }
-function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; }
+const HERZ = [".RR.RR.","RRRRRRR",".RRRRR.","..RRR..","...R..."], STERN = ["..Y..",".YYY.","YYYYY",".YYY.","..Y.."];
+let fxT;
+function xp(k){ document.getElementById("xp").innerHTML = "GEÖFFNET " + k + " / 24" + '<div class="bar">' + '<i class="on"></i>'.repeat(k) + "<i></i>".repeat(24 - k) + "</div>"; }
+// 24 verschiedene Animationen: 8 Auftritte des Helden (Tag 1-8 Konfetti, 9-16 Herzen, 17-24 Sterne) mal 3 Effekte
+function effekt(typ){
+  const fx = document.getElementById("fx"), col = ["#e63946","#ffd24a","#58a6ff","#2e8b57","#ffffff","#ff8fd1"], r = Math.random;
+  fx.innerHTML = "";
+  for (let i = 0; i < 40; i++){
+    let e, dx, dy, left, top;
+    if (typ === 0){ e = document.createElement("i"); e.style.cssText = "width:8px;height:8px;background:" + col[i % 6]; left = r() * 100 + "%"; top = "-20px"; dx = (r() * 120 - 60) + "px"; dy = "110vh"; }
+    else if (typ === 1){ e = sprite(HERZ, {R: i % 3 ? "#e63946" : "#ff8fd1"}, 3); left = r() * 100 + "%"; top = "100%"; dx = (r() * 120 - 60) + "px"; dy = "-110vh"; }
+    else { e = sprite(STERN, {Y: i % 2 ? "#ffd24a" : "#ffffff"}, 3); left = "50%"; top = "40%"; const a = r() * 6.283, d = 120 + r() * 220; dx = Math.cos(a) * d + "px"; dy = Math.sin(a) * d + "px"; }
+    e.style.left = left; e.style.top = top; e.style.setProperty("--dx", dx); e.style.setProperty("--dy", dy);
+    e.style.animationDuration = (typ === 2 ? 1.2 : 2.2 + r() * 2) + "s"; e.style.animationDelay = (typ === 2 ? 0 : r() * 1.2) + "s";
+    fx.appendChild(e);
+  }
+  clearTimeout(fxT); fxT = setTimeout(() => { fx.innerHTML = ""; }, 5000);
+}
+function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; clearTimeout(fxT); document.getElementById("fx").innerHTML = ""; }
 modal.querySelector(".close").onclick = schliessen;
 modal.addEventListener("click", e => { if (e.target === modal) schliessen(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
@@ -186,17 +232,16 @@ function tick(){
   const s = Math.floor((WEIHNACHT - new Date()) / 1000);
   if (s <= 0){ cnt.innerHTML = '<p class="fro">Frohe Weihnachten, ' + NAME + '!</p>'; return; }
   const v = [[Math.floor(s / 86400), "Tage"], [Math.floor(s % 86400 / 3600), "Std."], [Math.floor(s % 3600 / 60), "Min."], [s % 60, "Sek."]];
-  cnt.innerHTML = '<div class="boxes">' + v.map(x => '<div class="box"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join("") +
-    '</div><p>bis Heiligabend</p>';
+  cnt.innerHTML = '<div class="boxes">' + v.map(x => '<div class="box px"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join("") + '</div><p>bis Heiligabend</p>';
 }
 tick(); setInterval(tick, 1000);
-
 for (let i = 0; i < 34; i++){
-  const f = document.createElement("div"), z = 3 + Math.random() * 5;
+  const f = document.createElement("div"), z = Math.random() < .5 ? 4 : 6;
   f.className = "flake";
   f.style.cssText = "left:" + Math.random() * 100 + "%;width:" + z + "px;height:" + z + "px;animation-duration:" + (9 + Math.random() * 10) + "s;animation-delay:-" + Math.random() * 18 + "s";
   document.body.appendChild(f);
 }
+if (Q.has("reset")) { try { localStorage.removeItem("advent-" + JAHR); } catch(e){} }
 bauen();
 </script>
 </body>
