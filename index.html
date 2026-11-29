@@ -83,7 +83,35 @@ footer{margin-top:2.5rem;display:flex;align-items:flex-end;justify-content:space
 .bar i{width:8px;height:14px;background:#1d2a5c;border:1px solid #000}
 .bar i.on{background:var(--gold)}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(rgba(0,0,0,.1) 0 1px,transparent 1px 3px)}
-@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake,.door.today,.lights i{animation:none}.flake,#fx{display:none}.hero>*,.lvl{animation:none}}
+#sammlung{max-width:46rem;margin:2.2rem auto 0;padding:0 1rem;text-align:center}
+#sammlung h2{font:.8rem/1.6 "Press Start 2P",monospace;color:var(--gold);text-shadow:2px 2px 0 #000;margin:0}
+#coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:.6rem;margin-top:.8rem}
+.tile{background:#1d2a5c;padding:.4rem .2rem;font-size:1.05rem;line-height:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:7.5rem;justify-content:flex-end}
+.score{font:.75rem/1.6 "Press Start 2P",monospace;color:var(--gold);margin-bottom:.3rem}
+.rang{text-align:center;font:.6rem "Press Start 2P",monospace;margin-top:.5rem}
+.btn{font:.8rem "Press Start 2P",monospace;background:var(--red);color:#fff;padding:.8rem 1rem;margin:.8rem .3rem 0;cursor:pointer;text-shadow:2px 2px 0 #000}
+.btn:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.boss{text-align:center}
+.hpbar{height:18px;border:4px solid #000;background:#4a1a1a;margin-top:.6rem}
+#hp{height:100%;width:100%;background:var(--red);transition:width .3s steps(6)}
+#arena{position:relative;height:60px;margin-top:.5rem}
+.schuss{position:absolute;left:0;bottom:0;animation:schuss .7s steps(7) forwards}
+@keyframes schuss{from{left:0}to{left:70%}}
+.dmg{position:absolute;right:15%;top:0;font:.8rem "Press Start 2P",monospace;color:#9b2335;--dx:0px;--dy:-30px;animation:fly .9s steps(9) forwards}
+.hit{animation:hit .3s steps(3)}
+@keyframes hit{25%{transform:translateX(-12px);filter:brightness(2)}75%{transform:translateX(12px)}}
+.weg{animation:weg 1.2s steps(12) forwards}
+@keyframes weg{to{transform:scale(0) rotate(90deg);opacity:0}}
+#abspann{position:fixed;inset:0;background:#000;z-index:8;display:none;overflow:hidden;text-align:center}
+#abspann.show{display:block}
+#abspann .btn{position:fixed;top:1rem;right:1rem;margin:0;z-index:9}
+.roll{position:absolute;left:0;right:0;top:100%;animation:roll 45s linear forwards}
+.roll p{font:.8rem/2.4 "Press Start 2P",monospace;margin:0;color:#fff}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+#jr{display:block;width:100%;image-rendering:pixelated;border:4px solid #000;background:#0f1b3d;touch-action:manipulation;margin-top:.6rem}
+#mission{margin:.8rem 0}
+#mission .power{font-size:1.25rem;max-width:36rem;margin:0 auto .5rem}
+@media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake,.door.today,.lights i{animation:none}.flake,#fx{display:none}.hero>*,.lvl,.schuss{animation:none}.roll{animation:none;position:static}}
 </style>
 </head>
 <body>
@@ -94,9 +122,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
   <span data-tree="5" aria-hidden="true"></span>
 </header>
 <main id="grid" aria-label="Adventskalender"></main>
+<section id="sammlung"><h2>HELDEN-SAMMLUNG</h2><div id="mission"></div><div id="coll"></div></section>
 <footer aria-hidden="true"><span data-tree="5"></span><span data-tree="8"></span><span data-tree="6"></span><span data-tree="10"></span><span data-tree="5"></span><span data-tree="7"></span></footer>
 <div class="ground" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
+<div id="abspann"></div>
 <div id="toast" role="status"></div>
 <div id="modal" role="dialog" aria-modal="true"><button class="close" aria-label="Schliessen">X</button><div id="content"></div></div>
 
@@ -145,7 +175,8 @@ const HELDEN = [
  ["Lichtbringer","Bringt die Sonne zurück","#ffd24a","#ff8c00","#d35400"],
  ["Mitternachtsmütze","Schläft nie vor Mitternacht","#240046","#5a189a","#10002b"],
  ["Nordlicht","Tanzt am Himmel","#00f5d4","#2b2d42","#00bbf9"],
- ["Super-Jenny","Macht jeden Tag heller","#e63946","#2457a6","#b3262e"]
+ ["Super-Jenny","Macht jeden Tag heller","#e63946","#2457a6","#b3262e"],
+ ["Fäbu, der Pixelmeister","Hat diesen ganzen Kalender gebaut","#111111","#ffd24a","#7b2cbf"]   // Secret-Held
 ];
 /* ======================================= */
 
@@ -156,7 +187,7 @@ const HAUT = ["#f5cfa0","#e0ac69","#c68642","#8d5524"];
 const grid = document.getElementById("grid"), modal = document.getElementById("modal"), content = document.getElementById("content"),
       toast = document.getElementById("toast"), cnt = document.getElementById("count");
 document.title = TITEL; document.getElementById("title").textContent = TITEL;
-const Q = new URLSearchParams(location.search), TEST = Q.has("test");
+const Q = new URLSearchParams(location.search), TEST = true;
 
 function sprite(rows, pal, scale){
   const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
@@ -165,18 +196,19 @@ function sprite(rows, pal, scale){
   c.style.width = c.width * scale + "px"; c.style.height = c.height * scale + "px";
   return c;
 }
-function heroEl(n){
+function heroEl(n, s){
   const h = HELDEN[n-1];
-  return sprite(KOERPER, {M: h[2], S: h[3], C: h[4], E: "#ffd24a", B: "#2b1b0e", K: "#111111", H: HAUT[n % 4]}, 10);
+  return sprite(KOERPER, {M: h[2], S: h[3], C: h[4], E: "#ffd24a", B: "#2b1b0e", K: "#111111", H: HAUT[n % 4]}, s || 10);
 }
 document.querySelectorAll("[data-tree]").forEach(el => el.appendChild(sprite(BAUM, {G: "#2e8b57", R: "#e63946", Y: "#ffd24a", L: "#58a6ff", T: "#6b4423"}, +el.dataset.tree)));
 document.getElementById("lights").innerHTML = "<i></i>".repeat(28);
 
 function offen(n){ if (TEST) return true; const d = new Date(); return d.getFullYear() > JAHR || (d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() >= n); }
 function heute(n){ const d = new Date(); return d.getFullYear() === JAHR && d.getMonth() === 11 && d.getDate() === n; }
-function gelesen(){ try { return JSON.parse(localStorage.getItem("advent-" + JAHR)) || []; } catch(e){ return []; } }
-function merke(n){ if (TEST) return; try { const g = gelesen(); if (!g.includes(n)) { g.push(n); localStorage.setItem("advent-" + JAHR, JSON.stringify(g)); } } catch(e){} }
-function meldung(t){ toast.textContent = t; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); }
+const sitzung = [];
+function gelesen(){ if (TEST) return sitzung; try { return JSON.parse(localStorage.getItem("advent-" + JAHR)) || []; } catch(e){ return []; } }
+function merke(n){ if (TEST) { if (!sitzung.includes(n)) sitzung.push(n); return; } try { const g = gelesen(); if (!g.includes(n)) { g.push(n); localStorage.setItem("advent-" + JAHR, JSON.stringify(g)); } } catch(e){} }
+function meldung(t, ms){ toast.textContent = t; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), ms || 2600); }
 function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
 function inhalt(n){
   if (TAGE[n]) return TAGE[n];
@@ -184,18 +216,18 @@ function inhalt(n){
   return { typ: "spruch", titel: "Ein Gedanke für heute", text: SPRUECHE[n] || "Du machst das richtig gut." };
 }
 function bauen(){
-  grid.innerHTML = ""; const g = gelesen(); xp(g.length);
+  grid.innerHTML = ""; const g = gelesen(); xp(g); sammlung(g);
   for (let n = 1; n <= 24; n++){
     const b = document.createElement("button");
     b.className = "door px" + (offen(n) ? "" : " locked") + (g.includes(n) ? " done" : "") + (heute(n) ? " today" : "");
     b.innerHTML = "<span>" + n + "</span>"; b.setAttribute("aria-label", "Türchen " + n);
-    b.onclick = () => oeffnen(n, b); grid.appendChild(b);
+    b.onclick = () => tippen(n, b); grid.appendChild(b);
   }
 }
 function oeffnen(n, b){
   if (!offen(n)){ b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); meldung("Türchen " + n + " öffnet sich am " + n + ". Dezember."); return; }
-  const t = inhalt(n), h = HELDEN[n-1];
-  const held = '<div class="lvl">* HELD FREIGESCHALTET *</div><div class="hero a' + ((n - 1) % 8) + '"></div><div class="hname">' + esc(h[0]) + '</div><div class="power">Superkraft: ' + esc(h[1]) + '</div>';
+  const t = inhalt(n), h = HELDEN[n-1], neu = !gelesen().includes(n);
+  const held = '<div class="lvl">* HELD FREIGESCHALTET *</div><div class="hero a' + ((n - 1) % 8) + '"></div><div class="hname">' + esc(h[0]) + '</div><div class="power">Superkraft: ' + esc(h[1]) + '</div><div class="rang" style="color:' + RANG[punkte(n)][1] + '">' + RANG[punkte(n)][0] + ' · ' + punkte(n) + ' G</div>';
   if (t.typ === "rolle"){
     content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' + esc(t.text) + held + '</div></div><div class="rod"></div></div>';
     setTimeout(() => content.firstChild.classList.add("open"), 250);
@@ -204,10 +236,33 @@ function oeffnen(n, b){
   }
   content.querySelector(".hero").appendChild(heroEl(n)); effekt(Math.floor((n - 1) / 8));
   modal.classList.add("show"); merke(n); bauen(); modal.querySelector(".close").focus();
+  if (neu) { const e = ERFOLGE[gelesen().filter(k => k <= 24).length]; meldung("+" + punkte(n) + " G" + (e ? " · ERFOLG: " + e : ""), 4200); }
+  if (n === 24) {
+    const alle = TEST || gelesen().filter(k => k <= 24).length === 24, card = content.querySelector(".card");
+    card.insertAdjacentHTML("beforeend", alle ? '<button class="btn px" id="bossBtn">ZUM ENDKAMPF</button>' : '<p class="power">Der Endgegner wartet. Öffne zuerst alle anderen Türchen, dann komm hierher zurück.</p>');
+    if (alle) document.getElementById("bossBtn").onclick = boss;
+  }
 }
 const HERZ = [".RR.RR.","RRRRRRR",".RRRRR.","..RRR..","...R..."], STERN = ["..Y..",".YYY.","YYYYY",".YYY.","..Y.."];
 let fxT;
-function xp(k){ document.getElementById("xp").innerHTML = "GEÖFFNET " + k + " / 24" + '<div class="bar">' + '<i class="on"></i>'.repeat(k) + "<i></i>".repeat(24 - k) + "</div>"; }
+const RANG = {20: ["GEWÖHNLICH", "#7a8594"], 50: ["SELTEN", "#2f6fd0"], 100: ["EPISCH", "#8a3fd1"], 180: ["LEGENDÄR", "#e08a00"], 250: ["ULTIMATIV", "#d4145a"]};
+const ERFOLGE = {1: "Erster Held", 5: "Heldentrupp", 10: "Zehn Helden", 15: "Fünfzehn Helden", 20: "Fast geschafft", 24: "Alle Helden gesammelt, perfekter Score!"};
+function punkte(n){ return n === 25 ? 250 : n === 24 ? 180 : n % 6 === 0 ? 100 : n % 3 === 0 ? 50 : 20; }   // zusammen genau 1000 G
+function xp(g){
+  const k = g.filter(n => n <= 24).length, sc = g.reduce((a, n) => a + punkte(n), 0), max = g.includes(25) ? 1250 : 1000;
+  document.getElementById("xp").innerHTML = '<div class="score">GAMERSCORE ' + sc + ' G / ' + max + ' G</div>HELDEN ' + k + ' / 24<div class="bar">' + '<i class="on"></i>'.repeat(k) + "<i></i>".repeat(24 - k) + "</div>";
+}
+function sammlung(g){
+  const c = document.getElementById("coll"); c.innerHTML = "";
+  HELDEN.forEach((h, i) => {
+    const n = i + 1, ok = g.includes(n), t = document.createElement("div"), d = "#2a3566";
+    t.className = "tile px"; t.style.borderColor = ok ? RANG[punkte(n)][1] : "#000";
+    t.appendChild(ok ? heroEl(n, 3) : sprite(KOERPER, {M: d, S: d, C: d, H: d, B: d}, 3));
+    const l = document.createElement("span"); l.textContent = ok ? h[0] : (n === 25 ? "??? GEHEIM" : "???"); t.appendChild(l);
+    c.appendChild(t);
+  });
+  missionAnzeigen();
+}
 // 24 verschiedene Animationen: 8 Auftritte des Helden (Tag 1-8 Konfetti, 9-16 Herzen, 17-24 Sterne) mal 3 Effekte
 function effekt(typ){
   const fx = document.getElementById("fx"), col = ["#e63946","#ffd24a","#58a6ff","#2e8b57","#ffffff","#ff8fd1"], r = Math.random;
@@ -223,7 +278,142 @@ function effekt(typ){
   }
   clearTimeout(fxT); fxT = setTimeout(() => { fx.innerHTML = ""; }, 5000);
 }
-function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; clearTimeout(fxT); document.getElementById("fx").innerHTML = ""; }
+const BOSS = ["....DDDD...DD...","..DDDDDDDDDDDD..",".DDDDDDDDDDDDDD.","DDWWWDDDDDDWWWDD","DDWKWDDDDDDWKWDD","DDDDDDDDDDDDDDDD","DDDDRRRRRRRRDDDD","DDDDRWRWRWRWDDDD",".DDDDDDDDDDDDDD.","..DDDDDDDDDDDD..","....Y.......Y...","...Y.......Y...."];
+const BRIEF_ENDE = "Liebe Jenny!\n\nDas war dein Adventskalender. Ich hoffe, er hat dir jeden Tag ein Lächeln ins Gesicht gezaubert.\n\nFrohe Weihnachten! Ich liebe dich <3\n\n";
+let autoT = 0;
+function boss(){
+  clearInterval(autoT); autoT = 0;
+  let hp = 1000, i = 0;
+  content.innerHTML = '<div class="card boss"><div class="lvl">* ENDGEGNER *</div><div class="hname">DER GRÄMLING</div><div class="hero" id="bossSpr"></div>' +
+    '<div class="hpbar"><div id="hp"></div></div><div class="power" id="hpt">1000 / 1000 HP</div><div id="arena"></div>' +
+    '<div class="power" id="log">Der Grämling versperrt den Weg. Schick deine Helden!</div>' +
+    '<div id="btns"><button class="btn px" id="atk">ANGRIFF!</button><button class="btn px" id="auto">AUTO</button></div></div>';
+  const sp = sprite(BOSS, {D: "#4a4e69", W: "#ffffff", K: "#111111", R: "#b3262e", Y: "#ffd24a"}, 9), $ = id => document.getElementById(id);
+  $("bossSpr").appendChild(sp);
+  function schlag(){
+    if (i >= 24 || hp <= 0) return;
+    const n = ++i, p = punkte(n), a = heroEl(n, 4), d = document.createElement("b");
+    hp = Math.max(0, hp - p);
+    a.className = "schuss"; $("arena").appendChild(a); setTimeout(() => a.remove(), 700);
+    d.className = "dmg"; d.textContent = "-" + p; $("arena").appendChild(d); setTimeout(() => d.remove(), 900);
+    sp.classList.remove("hit"); void sp.offsetWidth; sp.classList.add("hit");
+    $("hp").style.width = hp / 10 + "%"; $("hpt").textContent = hp + " / 1000 HP";
+    $("log").textContent = HELDEN[n-1][0] + " greift an: -" + p;
+    if (hp <= 0) sieg();
+  }
+  function sieg(){
+    clearInterval(autoT); autoT = 0; sp.className = "weg";
+    $("log").textContent = "SIEG! Der Grämling ist besiegt.";
+    $("btns").innerHTML = '<button class="btn px" id="abs">ZUM ABSPANN</button>';
+    $("abs").onclick = abspann; effekt(2);
+  }
+  $("atk").onclick = schlag;
+  $("auto").onclick = () => { if (autoT) { clearInterval(autoT); autoT = 0; } else autoT = setInterval(schlag, 450); };
+}
+function abspann(){
+  clearInterval(autoT); autoT = 0;
+  const z = ["* ENDE *", "", "JENNYS ADVENTSKALENDER", "", "HAUPTROLLE", "JENNY", "", "IDEE UND UMSETZUNG", "FÄBU", "", "DIE HELDEN"].concat(HELDEN.slice(0, 24).map(h => h[0]),
+    ["", "ENDGEGNER", "DER GRÄMLING", "(WAR NICHT BÖSE, NUR MÜDE)", "", "KEIN PIXEL WURDE BEI DER PRODUKTION VERLETZT", "", "FROHE WEIHNACHTEN", ""]);
+  const a = document.getElementById("abspann");
+  a.innerHTML = '<button class="btn px" id="skip">WEITER</button><div class="roll">' + z.map(t => "<p>" + esc(t) + "</p>").join("") + "</div>";
+  a.classList.add("show");
+  const ende = () => { a.classList.remove("show"); a.innerHTML = ""; brief2(); };
+  a.querySelector(".roll").addEventListener("animationend", ende);
+  document.getElementById("skip").onclick = ende;
+}
+function brief2(){
+  content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' + esc(BRIEF_ENDE) + '</div></div><div class="rod"></div></div>';
+  setTimeout(() => content.firstChild.classList.add("open"), 250);
+}
+let jrRaf = 0, jump = null, tapN = 0, tapDoor = 0, tapT;
+// 3x schnell auf ein bereits geöffnetes Türchen tippen = Jump-and-Run mit dem Helden dieses Türchens
+function tippen(n, b){
+  if (!offen(n) || !gelesen().includes(n)) return oeffnen(n, b);
+  if (tapDoor !== n) tapN = 0;
+  tapDoor = n; tapN++; clearTimeout(tapT);
+  if (tapN >= 3) { tapN = 0; tapDoor = 0; spiel(n); return; }
+  tapT = setTimeout(() => { tapN = 0; tapDoor = 0; oeffnen(n, b); }, 400);
+}
+function spiel(n){
+  const key = "advent-rekord-" + n, G = 150, DAUER = 30000, $ = id => document.getElementById(id);
+  let best = rekord(n);
+  content.innerHTML = '<div class="card boss"><div class="lvl">* BONUSLEVEL *</div><div class="hname">' + esc(HELDEN[n-1][0]) + '</div><canvas id="jr" width="320" height="180"></canvas><div class="power" id="jrs"></div><div id="jbtn"><button class="btn px" id="jgo">START</button></div></div>';
+  modal.classList.add("show");
+  const cv = $("jr"), c = cv.getContext("2d"), hs = heroEl(n), ss = sprite(STERN, {Y: "#ffd24a"}, 1),
+        ts = sprite(BAUM, {G: "#2e8b57", R: "#e63946", Y: "#ffd24a", L: "#58a6ff", T: "#6b4423"}, 1);
+  c.imageSmoothingEnabled = false;
+  let st = null;
+  const info = t => { $("jrs").textContent = t + (best ? "  ·  REKORD: " + best : ""); };
+  info("Tippe oder drücke die Leertaste zum Springen. Weiche den Tannen aus, sammle Sterne und halte 30 Sekunden durch!");
+  function sprung(){ if (st && st.on && st.y >= G - 28) st.vy = -9; }
+  jump = sprung;
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); sprung(); });
+  function ende(sieg){
+    st.on = false;
+    const rek = st.score > best; if (rek) { best = st.score; rekordSetzen(n, best); }
+    info((sieg ? "GESCHAFFT! " : "GAME OVER · ") + st.score + " Sterne" + (rek ? " · NEUER REKORD!" : ""));
+    $("jbtn").style.visibility = "visible"; $("jgo").textContent = "NOCHMAL";
+    if (sieg) effekt(2);
+    missionPruefen(); sammlung(gelesen());
+  }
+  function frame(now){
+    if (!st.on) return;
+    const dt = Math.min(2.5, (now - (st.last || now)) / 16.67), sp = (2.4 + st.t / 30000) * dt;
+    st.last = now; st.t += dt * 16.67;
+    st.vy += 0.5 * dt; st.y = Math.min(G - 28, st.y + st.vy * dt); if (st.y >= G - 28) st.vy = 0;
+    st.dist += sp; st.next -= sp;
+    if (st.next <= 0){
+      const w = Math.random() < .4 ? 33 : 22;
+      st.obs.push({x: 330, w});
+      st.stars.push(Math.random() < .7 ? {x: 330 + w / 2 - 5, y: G - w - 30} : {x: 400, y: G - 25 - Math.random() * 30});
+      st.next = 130 + Math.random() * 90;
+    }
+    st.obs.forEach(o => o.x -= sp); st.stars.forEach(q => q.x -= sp);
+    st.obs = st.obs.filter(o => o.x > -40); st.stars = st.stars.filter(q => q.x > -20);
+    const hx = 44, hw = 12, hy = st.y + 4, hh = 24;
+    const tot = st.obs.some(o => hx < o.x + o.w - 3 && hx + hw > o.x + 3 && hy + hh > G - o.w + 3);
+    st.stars = st.stars.filter(q => { const t = hx < q.x + 10 && hx + hw > q.x && hy < q.y + 10 && hy + hh > q.y; if (t) st.score++; return !t; });
+    c.fillStyle = "#0f1b3d"; c.fillRect(0, 0, 320, 180);
+    c.fillStyle = "#f2f6fb"; c.fillRect(0, G, 320, 30);
+    c.fillStyle = "#cfd9e8"; for (let i = 0; i < 9; i++) c.fillRect(((i * 40 - st.dist) % 360 + 360) % 360 - 20, G + 10, 12, 3);
+    st.obs.forEach(o => c.drawImage(ts, o.x, G - o.w, o.w, o.w));
+    st.stars.forEach(q => c.drawImage(ss, q.x, q.y, 10, 10));
+    c.drawImage(hs, 40, st.y, 20, 28);
+    c.fillStyle = "#000"; c.fillRect(10, 8, 300, 8); c.fillStyle = "#ffd24a"; c.fillRect(11, 9, 298 * Math.min(1, st.t / DAUER), 6);
+    c.font = '8px "Press Start 2P", monospace'; c.fillText("STERNE " + st.score, 10, 32);
+    if (tot) return ende(false);
+    if (st.t >= DAUER) return ende(true);
+    jrRaf = requestAnimationFrame(frame);
+  }
+  $("jgo").onclick = () => {
+    st = {on: true, y: G - 28, vy: 0, obs: [], stars: [], next: 150, score: 0, t: 0, last: 0, dist: 0};
+    $("jbtn").style.visibility = "hidden"; info("Los geht's!");
+    cancelAnimationFrame(jrRaf); jrRaf = requestAnimationFrame(frame);
+  };
+}
+document.addEventListener("keydown", e => { if (jump && (e.code === "Space" || e.key === "ArrowUp")) { e.preventDefault(); jump(); } });
+// Geheim-Mission: mit jedem der 24 Helden mindestens 3 Sterne im Jump-and-Run = Bonusgeschenk + Secret-Held
+const BONUS_TEXT = "Du hast mit jedem Helden mindestens 3 Sterne gesammelt, Respekt! Dafür wartet noch ein Geschenk von mir auf dich. Komm zu mir und hol es dir ab :)";
+const rekSitz = {};
+function rekord(n){ if (TEST) return rekSitz[n] || 0; try { return +localStorage.getItem("advent-rekord-" + n) || 0; } catch(e){ return 0; } }
+function rekordSetzen(n, v){ if (TEST) { rekSitz[n] = v; return; } try { localStorage.setItem("advent-rekord-" + n, v); } catch(e){} }
+function mission(){ let k = 0; for (let n = 1; n <= 24; n++) if (rekord(n) >= 3) k++; return k; }
+function missionPruefen(){
+  if (mission() === 24 && !gelesen().includes(25)) { merke(25); bauen(); meldung("MISSION GESCHAFFT! Secret-Held +250 G und ein Bonusgeschenk!", 5000); effekt(2); }
+}
+function missionAnzeigen(){
+  const k = mission(), m = document.getElementById("mission");
+  m.innerHTML = '<div class="power">GEHEIM-MISSION: Tippe dreimal schnell auf ein bereits geöffnetes Türchen, dann startet ein Jump-and-Run mit dem Helden von dort. Sammle mit jedem der 24 Helden mindestens 3 Sterne, dann wartet eine Überraschung auf dich!</div><div class="score">MISSION ' + k + ' / 24</div>' +
+    (k === 24 ? '<button class="btn px" id="bonusBtn">BONUSGESCHENK ÖFFNEN</button>' : "");
+  if (k === 24) document.getElementById("bonusBtn").onclick = bonus;
+}
+function bonus(){
+  const h = HELDEN[24];
+  content.innerHTML = '<div class="card"><div class="lvl">* GEHEIM-MISSION GESCHAFFT *</div><div class="hero a4"></div><div class="hname">' + esc(h[0]) + '</div><div class="power">Superkraft: ' + esc(h[1]) +
+    '</div><div class="rang" style="color:' + RANG[250][1] + '">' + RANG[250][0] + ' · 250 G</div><h2>Dein Bonusgeschenk</h2><p>' + esc(BONUS_TEXT) + '</p></div>';
+  content.querySelector(".hero").appendChild(heroEl(25)); modal.classList.add("show"); effekt(2);
+}
+function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; clearInterval(autoT); autoT = 0; cancelAnimationFrame(jrRaf); jump = null; clearTimeout(fxT); document.getElementById("fx").innerHTML = ""; }
 modal.querySelector(".close").onclick = schliessen;
 modal.addEventListener("click", e => { if (e.target === modal) schliessen(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
@@ -243,6 +433,7 @@ for (let i = 0; i < 34; i++){
 }
 if (Q.has("reset")) { try { localStorage.removeItem("advent-" + JAHR); } catch(e){} }
 bauen();
+if (TEST && Q.has("bonus")) { merke(25); bauen(); bonus(); }   // Vorschau: ?test&bonus
 </script>
 </body>
 </html>
