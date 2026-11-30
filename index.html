@@ -108,9 +108,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;bac
 .roll{position:absolute;left:0;right:0;top:100%;animation:roll 45s linear forwards}
 .roll p{font:.8rem/2.4 "Press Start 2P",monospace;margin:0;color:#fff}
 @keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
-#jr{display:block;width:100%;image-rendering:pixelated;border:4px solid #000;background:#0f1b3d;touch-action:manipulation;margin-top:.6rem}
+#jr{display:block;width:100%;image-rendering:pixelated;border:4px solid #000;background:#0f1b3d;touch-action:none;margin-top:.6rem}
 #mission{margin:.8rem 0}
 #mission .power{font-size:1.25rem;max-width:36rem;margin:0 auto .5rem}
+.door,.btn,#modal{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){.paper,.letter{transition:none}.door.shake,.door.today,.lights i{animation:none}.flake,#fx{display:none}.hero>*,.lvl,.schuss{animation:none}.roll{animation:none;position:static}}
 </style>
 </head>
@@ -187,7 +189,7 @@ const HAUT = ["#f5cfa0","#e0ac69","#c68642","#8d5524"];
 const grid = document.getElementById("grid"), modal = document.getElementById("modal"), content = document.getElementById("content"),
       toast = document.getElementById("toast"), cnt = document.getElementById("count");
 document.title = TITEL; document.getElementById("title").textContent = TITEL;
-const Q = new URLSearchParams(location.search), TEST = true;
+const Q = new URLSearchParams(location.search), TEST = Q.has("test");
 
 function sprite(rows, pal, scale){
   const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
@@ -229,12 +231,13 @@ function oeffnen(n, b){
   const t = inhalt(n), h = HELDEN[n-1], neu = !gelesen().includes(n);
   const held = '<div class="lvl">* HELD FREIGESCHALTET *</div><div class="hero a' + ((n - 1) % 8) + '"></div><div class="hname">' + esc(h[0]) + '</div><div class="power">Superkraft: ' + esc(h[1]) + '</div><div class="rang" style="color:' + RANG[punkte(n)][1] + '">' + RANG[punkte(n)][0] + ' · ' + punkte(n) + ' G</div>';
   if (t.typ === "rolle"){
-    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' + esc(t.text) + held + '</div></div><div class="rod"></div></div>';
+    content.innerHTML = '<div class="scroll"><div class="rod"></div><div class="paper"><div class="letter">' + esc(t.text) + held + '</div></div><div class="rod"></div></div><div style="text-align:center"><button class="btn px" id="spielBtn">BONUSLEVEL SPIELEN</button></div>';
     setTimeout(() => content.firstChild.classList.add("open"), 250);
   } else {
-    content.innerHTML = '<div class="card' + (t.typ === "spruch" ? " spruch" : "") + '">' + held + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p></div>';
+    content.innerHTML = '<div class="card' + (t.typ === "spruch" ? " spruch" : "") + '">' + held + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p><button class="btn px" id="spielBtn">BONUSLEVEL SPIELEN</button></div>';
   }
   content.querySelector(".hero").appendChild(heroEl(n)); effekt(Math.floor((n - 1) / 8));
+  const sb = document.getElementById("spielBtn"); if (sb) sb.onclick = () => spiel(n);
   modal.classList.add("show"); merke(n); bauen(); modal.querySelector(".close").focus();
   if (neu) { const e = ERFOLGE[gelesen().filter(k => k <= 24).length]; meldung("+" + punkte(n) + " G" + (e ? " · ERFOLG: " + e : ""), 4200); }
   if (n === 24) {
@@ -328,11 +331,11 @@ function brief2(){
 let jrRaf = 0, jump = null, tapN = 0, tapDoor = 0, tapT;
 // 3x schnell auf ein bereits geöffnetes Türchen tippen = Jump-and-Run mit dem Helden dieses Türchens
 function tippen(n, b){
-  if (!offen(n) || !gelesen().includes(n)) return oeffnen(n, b);
+  if (!offen(n)) return oeffnen(n, b);
   if (tapDoor !== n) tapN = 0;
   tapDoor = n; tapN++; clearTimeout(tapT);
   if (tapN >= 3) { tapN = 0; tapDoor = 0; spiel(n); return; }
-  tapT = setTimeout(() => { tapN = 0; tapDoor = 0; oeffnen(n, b); }, 400);
+  tapT = setTimeout(() => { tapN = 0; tapDoor = 0; oeffnen(n, b); }, 450);
 }
 function spiel(n){
   const key = "advent-rekord-" + n, G = 150, DAUER = 30000, $ = id => document.getElementById(id);
@@ -347,7 +350,7 @@ function spiel(n){
   info("Tippe oder drücke die Leertaste zum Springen. Weiche den Tannen aus, sammle Sterne und halte 30 Sekunden durch!");
   function sprung(){ if (st && st.on && st.y >= G - 28) st.vy = -9; }
   jump = sprung;
-  cv.addEventListener("pointerdown", e => { e.preventDefault(); sprung(); });
+  content.onpointerdown = e => { if (!e.target.closest("button")) { e.preventDefault(); sprung(); } };
   function ende(sieg){
     st.on = false;
     const rek = st.score > best; if (rek) { best = st.score; rekordSetzen(n, best); }
@@ -403,7 +406,7 @@ function missionPruefen(){
 }
 function missionAnzeigen(){
   const k = mission(), m = document.getElementById("mission");
-  m.innerHTML = '<div class="power">GEHEIM-MISSION: Tippe dreimal schnell auf ein bereits geöffnetes Türchen, dann startet ein Jump-and-Run mit dem Helden von dort. Sammle mit jedem der 24 Helden mindestens 3 Sterne, dann wartet eine Überraschung auf dich!</div><div class="score">MISSION ' + k + ' / 24</div>' +
+  m.innerHTML = '<div class="power">GEHEIM-MISSION: Tippe dreimal schnell auf ein Türchen oder nutze in der Heldenkarte den Button «BONUSLEVEL SPIELEN», dann startet ein Jump-and-Run mit dem Helden von dort. Sammle mit jedem der 24 Helden mindestens 3 Sterne, dann wartet eine Überraschung auf dich!</div><div class="score">MISSION ' + k + ' / 24</div>' +
     (k === 24 ? '<button class="btn px" id="bonusBtn">BONUSGESCHENK ÖFFNEN</button>' : "");
   if (k === 24) document.getElementById("bonusBtn").onclick = bonus;
 }
@@ -413,7 +416,7 @@ function bonus(){
     '</div><div class="rang" style="color:' + RANG[250][1] + '">' + RANG[250][0] + ' · 250 G</div><h2>Dein Bonusgeschenk</h2><p>' + esc(BONUS_TEXT) + '</p></div>';
   content.querySelector(".hero").appendChild(heroEl(25)); modal.classList.add("show"); effekt(2);
 }
-function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; clearInterval(autoT); autoT = 0; cancelAnimationFrame(jrRaf); jump = null; clearTimeout(fxT); document.getElementById("fx").innerHTML = ""; }
+function schliessen(){ modal.classList.remove("show"); content.innerHTML = ""; clearInterval(autoT); autoT = 0; cancelAnimationFrame(jrRaf); jump = null; content.onpointerdown = null; clearTimeout(fxT); document.getElementById("fx").innerHTML = ""; }
 modal.querySelector(".close").onclick = schliessen;
 modal.addEventListener("click", e => { if (e.target === modal) schliessen(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
