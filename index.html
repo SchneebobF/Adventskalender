@@ -139,17 +139,18 @@ const NAME = "Jenny";
 const TITEL = "Jennys Adventskalender";
 const WEIHNACHT = new Date(JAHR, 11, 24, 18, 0, 0);
 
-const PAKET_TAGE = [1, 2, 5, 6, 8, 10, 12, 13, 15, 17, 19, 20, 22, 24];
+// Paket-Tage: möglichst alle ungeraden Tage, dazu der 2. (schon vergangen), der 20. (4. Advent) und der 24. Alle anderen Tage zeigen einen Spruch.
+const PAKET_TAGE = [1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 19, 20, 21, 23, 24];
 const SPRUECHE = {
-  3: "Du schaffst mehr, als du dir gerade zutraust.", 4: "Kleine Schritte zählen auch. Heute reicht einer.",
-  7: "Manchmal ist der beste Plan: einmal tief durchatmen und weitermachen.", 9: "Du musst nicht perfekt sein, um gut zu sein.",
-  11: "Was du heute anfängst, fühlt sich morgen schon leichter an.", 14: "Glaub an dich. Ich tue es auch.",
+  4: "Kleine Schritte zählen auch. Heute reicht einer.", 6: "Du schaffst mehr, als du dir gerade zutraust.",
+  8: "Manchmal ist der beste Plan: einmal tief durchatmen und weitermachen.", 10: "Du musst nicht perfekt sein, um gut zu sein.",
+  12: "Was du heute anfängst, fühlt sich morgen schon leichter an.", 14: "Glaub an dich. Ich tue es auch.",
   16: "Auch graue Tage gehen vorbei, und du machst sie heller.", 18: "Du bist stärker, als du denkst.",
-  21: "Heute ist die längste Nacht des Jahres. Ab jetzt werden die Tage wieder heller, und das gilt auch für alles andere.",
-  23: "Du hast dieses Jahr mehr geschafft, als du dir eingestehst. Geniess die letzten Tage vor Weihnachten."
+  22: "Du hast dieses Jahr mehr geschafft, als du dir eingestehst. Geniess die letzten Tage vor Weihnachten."
 };
 const TAGE = {
   1: { typ: "rolle", text: "Liebe Jenny!\n\nIch habe dir gesagt, dass ich dir dieses Jahr ein besonderes Weihnachtsgeschenk schenke, und es ist ein Adventskalender! Heute darfst du dir ein Paket deiner Wahl aussuchen :)\n\nIch liebe dich <3\n\n" },
+  21: { titel: "Ein Paket für dich", text: "Heute darfst du dir ein Paket deiner Wahl aussuchen. Übrigens ist heute die längste Nacht des Jahres. Ab jetzt werden die Tage wieder heller, und das gilt auch für alles andere." },
   24: { titel: "Frohe Weihnachten!", text: "Heute darfst du dir wieder ein Paket deiner Wahl aussuchen. Frohe Weihnachten, Jenny!" }
 };
 // Helden: [Name, Superkraft, Maske, Anzug, Umhang]
